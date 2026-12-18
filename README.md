@@ -2,7 +2,7 @@
   <img src="https://www.buildathon.studio1hq.com/brand-kit/readme-banner.jpg" alt="Buildathon 2026 by Studio1" width="100%" />
 </p>
 
-<h1 align="center">RozKhata — Sharma Kirana</h1>
+<h1 align="center">RozKhata</h1>
 
 <p align="center">A WhatsApp-style digital khata for Kolkata para shops: draft orders from chat messages, remember every customer, and never lose track of who still owes.</p>
 
