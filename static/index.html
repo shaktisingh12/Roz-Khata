@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RozKhata — Sharma Kirana</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg:#FAFAF7; --surface:#FFFFFF; --surface2:#F3F4F6; --text:#1F2937; --muted:#4B5563;
+    --primary:#1E3A8A; --primary-hover:#1E40AF; --primary-text:#FFFFFF;
+    --tab-bg:#E8EAF0; --tab-text:#1F2937; --tab-active-bg:#1E3A8A; --tab-active-text:#FFFFFF;
+    --border:#E5E7EB; --due:#DE5959; --due-bg:#FDECEC; --paid:#16A34A; --credit:#1F6A45; --credit-bg:#E6F4EA;
+    --wa-text:#1F2937; --logo-roz:#1F6A45; --logo-khata:#1E3A8A; --logo-badge-bg:#F0FDF4; --logo-badge-border:#BBF7D0; --logo-bubble-fill:#FFFFFF; --logo-bubble-stroke:#1E3A8A;
+    --amber:#D97706; --wa:#DCF8C6; --shadow:0 1px 4px rgba(31,41,55,.10); --input-bg:#FFFFFF;
+  }
+  [data-theme="dark"] {
+    --bg:#0F172A; --surface:#1E293B; --surface2:#273449; --text:#E5E7EB; --muted:#CBD5E1;
+    --primary:#10B981; --primary-hover:#34D399; --primary-text:#0F172A;
+    --tab-bg:#1E293B; --tab-text:#CBD5E1; --tab-active-bg:#10B981; --tab-active-text:#0F172A;
+    --border:#334155; --due:#F87171; --due-bg:#3B1D1D; --paid:#4ADE80; --paid-fg:#4ADE80; --paid-bg:rgba(74, 222, 128, 0.14); --paid-border:rgba(74, 222, 128, 0.35); --credit:#4ADE80; --credit-bg:#123524;
+    --wa-text:#E5E7EB; --logo-roz:#4ADE80; --logo-khata:#60A5FA; --logo-badge-bg:rgba(74, 222, 128, 0.12); --logo-badge-border:rgba(74, 222, 128, 0.35); --logo-bubble-fill:#0F172A; --logo-bubble-stroke:#60A5FA;
+    --amber:#FBBF24; --wa:#14532D; --shadow:0 1px 4px rgba(0,0,0,.45); --input-bg:#0F172A;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); font-size:16px; transition:background-color .25s ease, color .25s ease; }
+  .surface { background:var(--surface); color:var(--text); }
+  .surface-alt { background:var(--surface2); color:var(--text); }
+  .text-muted { color:var(--muted); }
+  .card, .topbar, .tabstrip, .tab, .modal, #drawer, input, select, textarea { transition:background-color .25s ease, color .25s ease, border-color .25s ease; }
+  button { border:0; border-radius:8px; padding:9px 14px; font-size:15px; cursor:pointer; background:var(--primary); color:var(--primary-text); font-weight:600; }
+  button:hover { background:var(--primary-hover); }
+  button.secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+  button.secondary:hover { background:var(--border); }
+  button.secondary.active { background:var(--tab-active-bg); color:var(--tab-active-text); border-color:transparent; }
+  button.danger { background:#DC2626; color:#fff; }
+  button.danger:hover { background:#B91C1C; }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select, textarea { width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:16px; background:var(--input-bg); color:var(--text); }
+  textarea { min-height:76px; resize:vertical; }
+  label { display:block; font-size:13px; color:var(--muted); margin:0 0 4px; }
+
+  /* Header */
+  .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:40; flex-wrap:wrap; }
+  .brand-name { margin:0; font-size:24px; font-weight:800; line-height:1.1; white-space:nowrap; }
+  .brand-shop { font-size:14px; font-weight:600; color:var(--muted); }
+  .logo-roz { color:var(--logo-roz); }
+  .logo-khata { color:var(--logo-khata); }
+  .logo-badge { width:48px; height:48px; flex:none; display:grid; place-items:center; border-radius:14px; background:var(--logo-badge-bg); border:1px solid var(--logo-badge-border); }
+  .top-sub { font-size:12px; color:var(--muted); }
+  .mem-ind { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--credit-bg); color:var(--credit); border:1px solid var(--paid-border, var(--paid)); white-space:nowrap; }
+  .mem-ind.off { background:var(--due-bg); color:var(--due); border-color:var(--due); }
+  .search-wrap { position:relative; flex:1; min-width:180px; max-width:340px; margin-left:auto; }
+  #searchResults { position:absolute; left:0; right:0; top:calc(100% + 4px); background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); display:none; z-index:60; overflow:hidden; }
+  #searchResults button { display:block; width:100%; text-align:left; background:none; color:var(--text); border-radius:0; padding:10px 12px; font-weight:500; }
+  #searchResults button:hover { background:var(--surface2); }
+  .icon-btn { background:var(--surface2); color:var(--text); border:1px solid var(--border); padding:8px 11px; }
+  .theme-switch { width:58px; height:32px; flex:none; border-radius:999px; background:var(--surface2); border:1px solid var(--border); padding:3px; display:inline-flex; align-items:center; }
+  .theme-switch-thumb { width:24px; height:24px; border-radius:50%; background:var(--primary); color:var(--primary-text); display:grid; place-items:center; font-size:13px; line-height:1; transform:translateX(0); transition:transform .25s ease, background-color .25s ease; }
+  [data-theme="dark"] .theme-switch-thumb { transform:translateX(26px); background:#10B981; color:#0F172A; }
+  @keyframes toggleSquash { 0%{transform:scale(1,1);} 30%{transform:scale(1.12,0.84);} 62%{transform:scale(0.94,1.08);} 85%{transform:scale(1.03,0.97);} 100%{transform:scale(1,1);} }
+  .btn-squash { animation:toggleSquash .38s ease; }
+  .progress-btn { position:relative; overflow:hidden; --progress:0%; }
+  .progress-btn-fill { position:absolute; top:0; bottom:0; left:0; width:calc(var(--progress, 0%) * 1%); background:rgba(255,255,255,.28); pointer-events:none; transition:width .3s ease; }
+  [data-theme="dark"] .progress-btn-fill { background:rgba(15,23,42,.22); }
+
+  /* Tab strip */
+  .tabstrip { background:var(--surface); border-bottom:1px solid var(--border); padding:6px 14px 0; display:flex; gap:6px; align-items:flex-end; overflow-x:auto; position:sticky; top:57px; z-index:39; }
+  .tab { background:var(--tab-bg); color:var(--tab-text); border-radius:10px 10px 0 0; padding:8px 14px; display:flex; align-items:center; gap:8px; white-space:nowrap; font-weight:600; font-size:15px; border:1px solid var(--border); border-bottom:0; }
+  .tab.active { background:var(--tab-active-bg); color:var(--tab-active-text); }
+  .tab .tab-close { background:none; color:inherit; padding:0 2px; font-size:15px; font-weight:700; }
+  .tab .tab-close:hover { background:none; opacity:.7; }
+  .pill { font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; background:var(--paid); color:#fff; }
+  .pill.due { background:var(--due); }
+  .pill.credit { background:var(--credit); }
+  .pill.zero { background:var(--muted); }
+
+  /* Drawer */
+  #drawerOverlay { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:80; display:none; }
+  #drawer { position:fixed; left:0; top:0; bottom:0; width:300px; max-width:86vw; background:var(--surface); color:var(--text); z-index:81; transform:translateX(-102%); transition:transform .22s ease; overflow-y:auto; padding:16px; box-shadow:var(--shadow); }
+  #drawer.open { transform:translateX(0); }
+  #drawerOverlay.open { display:block; }
+  #drawer h3 { margin:2px 0 12px; }
+  .drawer-btn { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:none; color:var(--text); padding:10px 8px; border-radius:8px; font-weight:500; }
+  .drawer-btn:hover { background:var(--surface2); }
+  .drawer-sec { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 8px 4px; }
+
+  .wrap { max-width:1240px; margin:0 auto; padding:16px 18px 48px; }
+  .view.hidden, .hidden { display:none !important; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:var(--shadow); margin-bottom:14px; }
+  .card h2,.card h3 { margin:0 0 10px; }
+  .card h4 { margin:14px 0 6px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:900px){ .grid2{grid-template-columns:1fr;} }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center; }
+  .hint { font-size:12px; color:var(--muted); margin-top:6px; }
+  .msg { font-size:13px; margin-top:8px; color:var(--credit); min-height:16px; }
+  .msg.error { color:var(--due); }
+  .badge { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px; }
+  .badge-due { background:var(--due); color:#fff; }
+  .badge-credit { background:var(--credit); color:#fff; }
+  .badge-ok { background:var(--paid-bg, var(--paid)); color:var(--paid-fg, #fff); border:1px solid var(--paid-border, transparent); }
+  .badge-oos { background:var(--amber); color:#fff; }
+  .review-pill { display:inline-block; margin-top:4px; font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; }
+  [data-theme="dark"] .review-pill { background:rgba(251, 191, 36, 0.14); color:#FBBF24; border-color:rgba(251, 191, 36, 0.35); }
+  .due-flag { background:var(--due-bg); border:1px solid var(--due); color:var(--due); border-radius:10px; padding:10px 12px; margin-top:10px; font-weight:700; }
+  .credit-flag { background:var(--credit-bg); border:1px solid var(--credit); color:var(--credit); border-radius:10px; padding:10px 12px; margin-top:10px; font-weight:700; }
+
+  /* Demo strip */
+  .demo-strip { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .demo-step { background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:8px 14px; font-weight:600; }
+  .demo-step:hover { background:var(--tab-active-bg); color:var(--tab-active-text); }
+  .demo-arrow { color:var(--muted); font-weight:700; }
+
+  /* Summary cards */
+  .sum-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+  @media (max-width:900px){ .sum-grid{grid-template-columns:repeat(2,1fr);} }
+  .sum-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); }
+  .sum-card .n { font-size:26px; font-weight:800; }
+  .sum-card .l { font-size:13px; color:var(--muted); }
+  .filter-pill { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:6px 14px; }
+  .filter-pill.active { background:var(--tab-active-bg); color:var(--tab-active-text); }
+
+  .list-rows { list-style:none; margin:0; padding:0; }
+  .list-rows li { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:9px 4px; border-bottom:1px solid var(--border); }
+  .empty-state { color:var(--muted); padding:14px 4px; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  th { color:var(--muted); font-size:12px; }
+  .cat-input { padding:7px; font-size:14px; }
+  .small-btn { padding:6px 10px; font-size:13px; }
+
+  /* WhatsApp bubble */
+  .wa-bubble { background:var(--wa); color:var(--wa-text); border-radius:12px 12px 12px 2px; padding:10px 14px; max-width:520px; font-size:15px; box-shadow:var(--shadow); }
+  .wa-bubble .who { font-size:12px; font-weight:700; color:var(--credit); display:block; margin-bottom:2px; }
+  .wa-bubble .when { font-size:11px; color:var(--muted); text-align:right; display:block; margin-top:4px; }
+  button.wa-bubble { text-align:left; font-weight:500; }
+  button.wa-bubble:hover { background:var(--wa); filter:brightness(.97); }
+
+  .memory-panel { background:var(--surface2); border:1px dashed var(--border); border-radius:12px; padding:12px; }
+  .memory-panel pre { white-space:pre-wrap; margin:8px 0 0; font-size:13px; max-height:260px; overflow:auto; }
+  .reminder-box { background:var(--wa); color:var(--text); border-radius:12px; padding:12px; margin-top:8px; white-space:pre-wrap; font-size:15px; }
+  .chip-btn { background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; }
+  .example { font-size:12px; padding:7px 10px; margin-top:8px; }
+  .mic.listening { background:#DC2626; color:#fff; }
+
+  /* Draft rows */
+  .draft-row { display:grid; grid-template-columns:2fr 70px 90px 100px 90px 32px; gap:8px; align-items:center; margin-bottom:8px; }
+  .draft-row .line-total { font-weight:700; font-size:14px; }
+  .draft-row input { padding:7px; font-size:14px; }
+  .draft-row input:disabled { opacity:.75; }
+  .row-remove { background:none; color:var(--due); font-size:17px; padding:4px; }
+  .row-remove:hover { background:none; }
+  .draft-meta { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:10px; }
+  @media (max-width:700px){ .draft-meta{grid-template-columns:1fr;} .draft-row{grid-template-columns:1fr 60px 80px 80px 70px 28px;} }
+
+  /* Modal */
+  #modalOverlay { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; display:none; align-items:center; justify-content:center; padding:16px; }
+  #modalOverlay.open { display:flex; }
+  .modal { background:var(--surface); color:var(--text); border-radius:16px; padding:20px; width:480px; max-width:100%; max-height:90vh; overflow-y:auto; box-shadow:var(--shadow); }
+  .modal h3 { margin:0 0 12px; }
+  .modal .warn { background:var(--due-bg); border:1px solid var(--due); color:var(--due); border-radius:10px; padding:10px 12px; font-weight:600; }
+  .modal .field { margin-bottom:10px; }
+  .modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+
+  #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); background:var(--tab-active-bg); color:var(--tab-active-text); padding:11px 18px; border-radius:999px; font-weight:600; font-size:14px; opacity:0; pointer-events:none; transition:all .2s; z-index:120; box-shadow:var(--shadow); max-width:90vw; text-align:center; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .mem-card pre { white-space:pre-wrap; font-size:13px; background:var(--surface2); border-radius:10px; padding:10px; max-height:220px; overflow:auto; }
+  .mem-item { padding:8px 4px; border-bottom:1px solid var(--border); font-size:14px; }
+  a.wa-link { color:var(--credit); font-weight:700; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" title="Menu" aria-label="Open menu">☰</button>
+  <div class="logo-badge" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect class="logo-book" x="12" y="5" width="38" height="46" rx="5" fill="var(--logo-roz)"/><rect x="21" y="5" width="2.5" height="41" fill="var(--logo-bubble-fill)"/><path d="M21 44h29v5H21z" fill="var(--logo-bubble-fill)"/><path d="M25 49h8v11l-4-3.2L25 60z" fill="var(--logo-roz)"/><rect x="27" y="9" width="31" height="27" rx="7" fill="var(--logo-bubble-fill)"/><rect x="30" y="12" width="25" height="21" rx="6" fill="var(--logo-bubble-fill)" stroke="var(--logo-khata)" stroke-width="3.5"/><path d="M36 32l-3 9 11-9" fill="none" stroke="var(--logo-khata)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path class="logo-check" d="M35 22l5 5 15-16" stroke="var(--logo-khata)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div>
+    <h1 class="brand-name"><span class="logo-roz">Roz</span><span class="logo-khata">Khata</span> <span class="brand-shop">• <span id="shopNameDisplay">Sharma Kirana</span></span></h1>
+    <div class="top-sub"><span id="todayDate"></span> · <span id="shopPhoneDisplay"></span></div>
+  </div>
+  <span id="memoryIndicator" class="mem-ind off">Memory: …</span>
+  <div class="search-wrap">
+    <input id="customerSearch" type="text" placeholder="Search customer…" autocomplete="off">
+    <div id="searchResults"></div>
+  </div>
+  <button id="themeToggle" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Toggle light/dark"><span class="theme-switch-thumb">☀️</span></button>
+  <button id="newCustomerBtn" class="secondary">+ New Customer</button>
+  <button id="newOrderBtn">+ New Order</button>
+</header>
+
+<nav class="tabstrip" id="tabStrip" aria-label="Open customers"></nav>
+
+<div id="drawerOverlay"></div>
+<aside id="drawer" aria-label="Menu drawer">
+  <h3 id="drawerShopName">Sharma Kirana</h3>
+  <button class="drawer-btn" data-nav="home"><span>🏠 Home</span></button>
+  <button class="drawer-btn" data-nav="order"><span>✉️ New message / order</span></button>
+  <div class="drawer-sec">Customers</div>
+  <div id="drawerCustomers"></div>
+  <button class="drawer-btn" data-nav="add-customer"><span>＋ Add / Update Customer</span></button>
+  <div class="drawer-sec">Shop</div>
+  <button class="drawer-btn" data-nav="catalog"><span>🏷️ Items &amp; Prices</span></button>
+  <button class="drawer-btn" data-nav="dues"><span>🔴 All Dues</span><span id="drawerDueCount"></span></button>
+  <button class="drawer-btn" data-nav="credits"><span>🟢 All Credits</span><span id="drawerCreditCount"></span></button>
+  <button class="drawer-btn" data-nav="close-others"><span>Close Other Tabs</span></button>
+  <div class="drawer-sec">Personalise</div>
+  <button class="drawer-btn" data-nav="messages"><span>💬 Customize Messages</span></button>
+  <button class="drawer-btn" data-nav="components"><span>🧩 Component Kit</span></button>
+  <button class="drawer-btn" data-nav="settings"><span>⚙️ Settings</span></button>
+  <div class="row"><button id="drawerCloseBtn" class="secondary" style="flex:1">Close</button></div>
+</aside>
+
+<main class="wrap">
+
+  <!-- ============ HOME / DAILY DASHBOARD ============ -->
+  <section id="view-home" class="view">
+    <div class="card">
+      <div class="demo-strip">
+        <strong style="margin-right:4px">Demo:</strong>
+        <button class="demo-step" data-demo="save">1 · Save</button><span class="demo-arrow">→</span>
+        <button class="demo-step" data-demo="return">2 · Return later</button><span class="demo-arrow">→</span>
+        <button class="demo-step" data-demo="retrieve">3 · Retrieve from memory</button><span class="demo-arrow">→</span>
+        <button class="demo-step" data-demo="continue">4 · Continue</button>
+        <span class="hint" style="margin:0">Try: “Same as last week, plus 2 kg atta” for Ramesh (₹450 due flag)</span>
+      </div>
+    </div>
+
+    <h2 id="greeting" style="margin:4px 0 2px">Namaskar 👋</h2>
+    <p class="hint" id="greetingSub" style="margin:0 0 12px">Here is today at Sharma Kirana.</p>
+
+    <div class="sum-grid">
+      <div class="sum-card"><div class="n" id="sumDeliveries">0</div><div class="l" data-i18n="deliveriesToday">Deliveries today</div></div>
+      <div class="sum-card"><div class="n" id="sumCollect">₹0</div><div class="l" data-i18n="toCollect">To collect today</div></div>
+      <div class="sum-card"><div class="n" id="sumOrders">0</div><div class="l" data-i18n="ordersToday">Orders today</div></div>
+      <div class="sum-card"><div class="n" id="sumCredits" style="color:var(--credit)">₹0</div><div class="l">Advance credits (shop owes)</div></div>
+    </div>
+
+    <div class="row" style="margin:0 0 10px">
+      <button class="filter-pill active" data-filter="all">All</button>
+      <button class="filter-pill" data-filter="dues">Dues</button>
+      <button class="filter-pill" data-filter="credits">Credits</button>
+      <button id="homeNewOrderBtn" style="margin-left:auto">+ New message / order</button>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0">
+        <h3 data-i18n="todaysDeliveries">Today's Deliveries</h3>
+        <ul class="list-rows" id="todayList"><li class="empty-state">Loading…</li></ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h3 data-i18n="duesToCollect">Dues to Collect</h3>
+        <ul class="list-rows" id="duesList"><li class="empty-state">Loading…</li></ul>
+        <h4>Advance credits</h4>
+        <ul class="list-rows" id="creditsMiniList"><li class="empty-state">No advance credits.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NEW ORDER FROM MESSAGE ============ -->
+  <section id="view-order" class="view hidden">
+    <div class="card">
+      <h2>New Order from Message</h2>
+      <div class="grid2">
+        <div>
+          <label for="orderCustomerSelect">Customer</label>
+          <select id="orderCustomerSelect"></select>
+          <label for="orderInput" style="margin-top:12px">Customer message (WhatsApp)</label>
+          <textarea id="orderInput" placeholder="e.g. Same as last week, plus 2 kg atta"></textarea>
+          <div>
+            <button class="example secondary small-btn" data-example="Same as last week, plus 2 kg atta">Same as last week, plus 2 kg atta</button>
+            <button class="example secondary small-btn" data-example="5 kg rice, 2 litre oil, 1 kg dal. Total 900, paid 450">New order · total 900, paid 450</button>
+          </div>
+          <div class="row">
+            <button id="micBtn" class="secondary mic" title="Voice note (browser speech recognition)">🎤 Voice</button>
+            <button id="draftBtn" class="progress-btn" style="flex:1"><span class="progress-btn-fill"></span><span id="draftBtnLabel">Draft Order from Memory</span></button>
+          </div>
+          <div id="orderMsg" class="msg"></div>
+        </div>
+        <div>
+          <label>Sample incoming WhatsApp message (tap to use)</label>
+          <button class="wa-bubble" id="sampleBubble" title="Use this sample message">
+            <span class="who" id="sampleBubbleWho">Ramesh Das</span>
+            Same as last week, plus 2 kg atta
+            <span class="when">10:24 AM ✓✓</span>
+          </button>
+          <div class="memory-panel" style="margin-top:14px">
+            <strong>Recalled memory</strong>
+            <span class="hint">(notes about the customer, from Geniffy)</span>
+            <pre id="recalledText">No memory loaded yet — draft an order or load memory.</pre>
+            <div class="row"><button id="loadMemoryBtn" class="secondary small-btn">Load recalled memory</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="outputCard" class="card hidden">
+      <h3>Drafted Order</h3>
+      <p id="draftItems" style="margin:0 0 4px;font-size:16px"></p>
+      <div id="priceBreakdown"></div>
+      <h4 style="margin-top:14px">Items <span class="hint">(qty × price — editable after Edit)</span></h4>
+      <div id="draftRows"></div>
+      <div class="row">
+        <button id="addDraftRowBtn" class="secondary small-btn">+ Add item row</button>
+        <button id="editDraftBtn" class="secondary small-btn">Edit</button>
+      </div>
+      <div class="draft-meta">
+        <div><label>Order total (₹)</label><input id="draftTotalInput" type="number" min="0" step="any" disabled></div>
+        <div><label>Paid now (₹)</label><input id="cardPaidInput" type="number" min="0" step="any" placeholder="0"></div>
+        <div><label>Due this order</label><input id="cardDueInput" type="text" disabled></div>
+      </div>
+      <div id="dueFlag" class="due-flag hidden"></div>
+      <div id="creditFlag" class="credit-flag hidden"></div>
+      <div class="row">
+        <button id="saveOrderBtn" style="flex:1">Save order</button>
+        <button id="cardPayBtn" class="secondary" style="flex:1">Record payment</button>
+      </div>
+      <div id="reminderSection" class="hidden">
+        <h4>Payment Reminder Draft</h4>
+        <div class="row" style="margin-top:0">
+          <button id="langEn" class="secondary small-btn active">English</button>
+          <button id="langHi" class="secondary small-btn">Hinglish</button>
+          <button id="langBn" class="secondary small-btn">বাংলা</button>
+          <button id="copyBtn" class="secondary small-btn">Copy</button>
+        </div>
+        <div id="reminderText" class="reminder-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CUSTOMER KHATA DETAIL ============ -->
+  <section id="view-customer" class="view hidden">
+    <div class="card">
+      <div class="row" style="margin-top:0;justify-content:space-between">
+        <div>
+          <h2 style="margin:0;display:inline" id="custName">Customer</h2>
+          <span id="custBalancePill" class="pill zero" style="margin-left:8px">—</span>
+          <div class="hint" id="custPhoneLine"></div>
+        </div>
+        <div class="row" style="margin-top:0">
+          <button id="custOrderBtn" class="small-btn">+ New Order</button>
+          <button id="editInfoBtn" class="secondary small-btn">Edit Info</button>
+          <button id="custRememberBtn" class="secondary small-btn">What do you remember?</button>
+          <button id="forgetCustomerBtn" class="danger small-btn">Forget Customer</button>
+        </div>
+      </div>
+      <h4 style="margin-top:14px">Usual items</h4>
+      <div id="usualChips"><span class="hint">No usual items yet.</span></div>
+      <p class="hint" id="custLastOrder"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0">
+        <h3>WhatsApp Reminder Draft</h3>
+        <label for="custReminderLangSel">Language</label>
+        <select id="custReminderLangSel">
+          <option value="en">English</option>
+          <option value="hi">Hinglish / Hindi</option>
+          <option value="bn">বাংলা (Bengali)</option>
+        </select>
+        <div id="custReminderText" class="reminder-box">No balance due.</div>
+        <div class="row">
+          <button id="custCopyBtn" class="secondary small-btn">Copy</button>
+          <a id="custWaLink" class="wa-link" href="#" target="_blank" rel="noopener" style="display:none">Open in WhatsApp ↗</a>
+          <span class="hint" id="custWaHint">Add a phone number in Edit Info to enable the WhatsApp link.</span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h3>Order &amp; Payment History</h3>
+        <h4>Orders</h4>
+        <ul class="list-rows" id="custOrders"><li class="empty-state">No orders yet.</li></ul>
+        <h4>Payments</h4>
+        <ul class="list-rows" id="custPayments"><li class="empty-state">No payments yet.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT DO YOU REMEMBER? ============ -->
+  <section id="view-memory" class="view hidden">
+    <div class="row" style="margin-top:0;justify-content:space-between">
+      <h2 style="margin:0">What Do You Remember?</h2>
+      <button id="forgetShopBtn" class="danger small-btn">Forget Shop Data</button>
+    </div>
+    <p class="hint">Transparent per-customer memory from Geniffy. Correct a fact, or forget a customer — balances come from the khata ledger.</p>
+    <div id="memoryCards"></div>
+  </section>
+
+  <!-- ============ ITEMS & PRICES CATALOG ============ -->
+  <section id="view-catalog" class="view hidden">
+    <div class="card">
+      <h2>Shop Prices / Catalog</h2>
+      <table>
+        <thead><tr><th>Item</th><th>Price ₹</th><th>Unit</th><th>Status</th><th></th></tr></thead>
+        <tbody id="catalogBody"><tr><td colspan="5">Loading prices…</td></tr></tbody>
+      </table>
+      <h4>Add / update item</h4>
+      <div class="row" style="margin-top:0">
+        <input id="catName" class="cat-input" type="text" placeholder="Item name (e.g. poha)" style="flex:2">
+        <input id="catPrice" class="cat-input" type="number" min="0" step="any" placeholder="₹" style="flex:1">
+        <input id="catUnit" class="cat-input" type="text" placeholder="unit (kg/L/pc)" style="flex:1">
+      </div>
+      <div class="row"><button id="catalogAddBtn" class="secondary" style="flex:1">Add / Update Item</button></div>
+      <div id="catalogMsg" class="msg"></div>
+      <p class="hint">Prices auto-calculate order totals. Items not in the catalog show “price not set”.</p>
+    </div>
+  </section>
+
+  <!-- ============ ALL DUES / ALL CREDITS ============ -->
+  <section id="view-dues" class="view hidden">
+    <div class="card"><h2>All Dues</h2><ul class="list-rows" id="allDuesList"><li class="empty-state">Loading…</li></ul></div>
+  </section>
+  <section id="view-credits" class="view hidden">
+    <div class="card"><h2>All Credits <span class="hint">(advance owed to customers)</span></h2><ul class="list-rows" id="allCreditsList"><li class="empty-state">Loading…</li></ul></div>
+  </section>
+
+  <!-- ============ CUSTOMIZE MESSAGES ============ -->
+  <section id="view-messages" class="view hidden">
+    <div class="card">
+      <h2>Customize Messages</h2>
+      <p class="hint">Placeholders: <code>{name}</code> customer name · <code>{amount}</code> amount ₹ · <code>{shop}</code> shop name. Saved in this browser.</p>
+      <div class="grid2">
+        <div>
+          <h4>🔴 Due reminder — English</h4><textarea id="tplDueEn"></textarea>
+          <h4>🟢 Advance credit — English</h4><textarea id="tplCreditEn"></textarea>
+        </div>
+        <div>
+          <h4>🔴 Due reminder — Hinglish</h4><textarea id="tplDueHi"></textarea>
+          <h4>🟢 Advance credit — Hinglish</h4><textarea id="tplCreditHi"></textarea>
+        </div>
+      </div>
+      <h4>🔴 Due reminder — বাংলা</h4><textarea id="tplDueBn"></textarea>
+      <h4>🟢 Advance credit — বাংলা</h4><textarea id="tplCreditBn"></textarea>
+      <div class="row"><button id="saveTemplatesBtn">Save templates</button></div>
+      <div id="templatesMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="view-settings" class="view hidden">
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="field" style="margin-bottom:10px"><label for="settingShopName">Shop Name</label><input id="settingShopName" type="text"></div>
+      <div class="field" style="margin-bottom:10px"><label for="settingShopPhone">Shop Phone (e.g. 9198XXXXXXXX)</label><input id="settingShopPhone" type="text"></div>
+      <div class="field" style="margin-bottom:10px"><label for="settingLanguage">Language</label>
+        <select id="settingLanguage">
+          <option value="en">English</option>
+          <option value="hi">Hinglish / Hindi</option>
+          <option value="bn">বাংলা (Bengali)</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:10px"><label for="settingTheme">Theme</label>
+        <select id="settingTheme"><option value="light">☀️ Light</option><option value="dark">🌙 Dark</option></select>
+      </div>
+      <div class="row"><button id="saveSettingsBtn">Save settings</button></div>
+      <div id="settingsMsg" class="msg"></div>
+      <h4 style="margin-top:20px">Backup</h4>
+      <p class="hint">Downloads a JSON backup of this browser's settings/customers/history plus today's server daily list and catalog.</p>
+      <div class="row"><button id="exportBtn" class="secondary">Export JSON Backup</button></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPONENT KIT ============ -->
+  <section id="view-components" class="view hidden">
+    <div class="card">
+      <h2>Component Kit</h2>
+      <p class="hint">Reusable previews — same classes used across the app.</p>
+      <h4>WhatsApp bubble</h4>
+      <div class="wa-bubble"><span class="who">Ramesh Das</span>Same as last week, plus 2 kg atta<span class="when">10:24 AM ✓✓</span></div>
+      <h4>Order card</h4>
+      <div class="card" style="margin-bottom:0">
+        <strong>Drafted Order</strong>
+        <div>5 kg rice, 2 litre oil <span class="badge badge-due">DUE FLAG ₹450</span></div>
+        <div class="hint">5 kg rice @ ₹60/kg = ₹300 · Total ₹730</div>
+      </div>
+      <h4>Badges</h4>
+      <span class="badge badge-due">₹450 due</span> <span class="badge badge-credit">₹150 advance credit</span> <span class="badge badge-ok">Cleared</span> <span class="badge badge-oos">Out of stock</span>
+      <h4>Delivery list item</h4>
+      <ul class="list-rows"><li><span><strong>Ramesh Das</strong> — 5 kg rice, 1 kg dal</span><span class="badge badge-due">₹450 due</span></li></ul>
+      <h4>Reminder draft card</h4>
+      <div class="reminder-box">Namaskar Ramesh Das, your khata balance is ₹450 pending. Please clear it when convenient. Thank you! — Sharma Kirana</div>
+      <h4>Memory note panel</h4>
+      <div class="memory-panel"><strong>Recalled memory</strong><pre>Last order (7 days ago): 5 kg rice, 2 litre oil, 1 kg dal. Paid ₹450 of ₹900.</pre></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">Dialog</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button id="modalCancelBtn" class="secondary">Cancel</button>
+      <button id="modalOkBtn">OK</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SHOP_ID = "shop1";
+const $ = id => document.getElementById(id);
+
+// ---------- Persistent local state (localStorage) ----------
+const K = { customers:"dk_customers", settings:"dk_settings", templates:"dk_templates",
+            theme:"dk_theme", tabs:"dk_open_tabs", view:"dk_active_view", history:"dk_history_v1" };
+function lsGet(key, fallback) { try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; } }
+function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+const DEFAULT_TEMPLATES = {
+  due: {
+    en: "Namaskar {name}, your khata balance is ₹{amount} pending. Please clear it when convenient. Thank you! — {shop}",
+    hi: "Namaskar {name}, aapka khata me ₹{amount} baki hai. Samay mile to payment kar dijiyega. Dhanyavaad! — {shop}",
+    bn: "নমস্কার {name}, আপনার খাতায় ₹{amount} বাকি আছে। সুবিধা মতো পরিশোধ করে দেবেন। ধন্যবাদ! — {shop}"
+  },
+  credit: {
+    en: "Namaskar {name}, thank you for your payment. You have an advance credit of ₹{amount} with us, which we owe you and will adjust against your next order. No amount is pending from you. Thank you! — {shop}",
+    hi: "Namaskar {name}, payment ke liye dhanyavaad. Aapke paas hamare saath ₹{amount} ka advance credit hai, jo hum aapko dena hai aur agle order me adjust hoga. Aapka koi baki nahi hai. — {shop}",
+    bn: "নমস্কার {name}, আপনার পেমেন্টের জন্য ধন্যবাদ। আপনার কাছে আমাদের ₹{amount} অগ্রিম ক্রেডিট আছে, যা আমরা আপনাকে দিতে হবে এবং আপনার পরের অর্ডারে সমন্বয় করা হবে। আপনার কোনো বাকি নেই। ধন্যবাদ! — {shop}"
+  }
+};
+const DEFAULT_SETTINGS = { shopName:"Sharma Kirana", phone:"", language:"en" };
+
+function seedIfEmpty() {
+  if (!localStorage.getItem(K.customers)) {
+    lsSet(K.customers, [
+      { id:"cust_ramesh", name:"Ramesh Das", phone:"" },
+      { id:"cust_sita", name:"Sita", phone:"" },
+      { id:"cust_imran", name:"Imran", phone:"" }
+    ]);
+  }
+  if (!localStorage.getItem(K.settings)) lsSet(K.settings, DEFAULT_SETTINGS);
+  if (!localStorage.getItem(K.templates)) lsSet(K.templates, DEFAULT_TEMPLATES);
+  if (!localStorage.getItem(K.tabs)) lsSet(K.tabs, ["cust_ramesh"]);
+  if (!localStorage.getItem(K.history)) lsSet(K.history, {});
+}
+seedIfEmpty();
+
+let customers = lsGet(K.customers, []);
+let settings = Object.assign({}, DEFAULT_SETTINGS, lsGet(K.settings, {}));
+let templates = lsGet(K.templates, DEFAULT_TEMPLATES);
+let openTabs = lsGet(K.tabs, ["cust_ramesh"]);
+let balances = {};        // cust_id -> {due, credit, is_credit, label, last_items}
+let dailyCache = null;
+let activeCustomerId = customers.length ? customers[0].id : null;
+let activeView = lsGet(K.view, "home");
+let homeFilter = "all";
+let reminderLang = settings.language || "en";
+let currentDraft = null;  // {customer_id, name, balanceBefore, payment_recorded, lines:[...]}
+
+function saveCustomers() { lsSet(K.customers, customers); }
+function saveSettings() { lsSet(K.settings, settings); }
+function saveTabs() { lsSet(K.tabs, openTabs); }
+function custById(id) { return customers.find(c => c.id === id) || null; }
+function fmt(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+function balanceText(due) {
+  due = Number(due || 0);
+  if (due > 0) return fmt(due) + " due";
+  if (due < 0) return fmt(Math.abs(due)) + " advance credit";
+  return "Cleared";
+}
+function pillFor(due) {
+  due = Number(due || 0);
+  if (due > 0) return '<span class="pill due">' + fmt(due) + " due</span>";
+  if (due < 0) return '<span class="pill credit">' + fmt(Math.abs(due)) + " credit</span>";
+  return '<span class="pill zero">₹0</span>';
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function showToast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+// ---------- API helpers ----------
+async function api(path, options = {}) {
+  const opts = { ...options };
+  if (!opts.method || String(opts.method).toUpperCase() === "GET") opts.cache = "no-store";
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || ("Request failed (" + res.status + ")"));
+  return data;
+}
+function postJson(path, payload) {
+  return api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+}
+function shopId() { return SHOP_ID; }
+
+// ---------- Theme ----------
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem(K.theme, theme); } catch (e) {}
+  const toggle = $("themeToggle");
+  toggle.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
+  const thumb = toggle.querySelector(".theme-switch-thumb");
+  if (thumb) thumb.textContent = theme === "dark" ? "🌙" : "☀️";
+  const sel = $("settingTheme"); if (sel) sel.value = theme;
+}
+$("themeToggle").onclick = () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next); showToast(next === "dark" ? "Dark mode on" : "Light mode on");
+};
+// Global squash animation for every enabled button
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  b.classList.remove("btn-squash");
+  void b.offsetWidth;
+  b.classList.add("btn-squash");
+});
+
+// ---------- Language ----------
+const I18N = {
+  en: { deliveriesToday:"Deliveries today", toCollect:"To collect today", ordersToday:"Orders today", todaysDeliveries:"Today's Deliveries", duesToCollect:"Dues to Collect", greeting:"Namaskar 👋" },
+  hi: { deliveriesToday:"Aaj ki deliveries", toCollect:"Aaj vasoolna hai", ordersToday:"Aaj ke orders", todaysDeliveries:"Aaj ki Deliveries", duesToCollect:"Vasoolna Baki (Dues)", greeting:"Namaskar 👋" },
+  bn: { deliveriesToday:"আজকের ডেলিভারি", toCollect:"আজ আদায় করতে হবে", ordersToday:"আজকের অর্ডার", todaysDeliveries:"আজকের ডেলিভারি", duesToCollect:"বাকি আদায়", greeting:"নমস্কার 👋" }
+};
+function applyLang() {
+  const dict = I18N[settings.language] || I18N.en;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (dict[k]) el.textContent = dict[k]; });
+  $("greeting").textContent = dict.greeting;
+  $("greetingSub").textContent = "Here is today at " + settings.shopName + ".";
+  $("settingLanguage").value = settings.language;
+  $("custReminderLangSel").value = settings.language;
+  reminderLang = settings.language;
+}
+
+// ---------- Settings ----------
+function applyShopNames() {
+  $("shopNameDisplay").textContent = settings.shopName;
+  $("drawerShopName").textContent = settings.shopName;
+  $("shopPhoneDisplay").textContent = settings.phone ? "· " + settings.phone : "";
+  document.title = "RozKhata — " + settings.shopName;
+}
+
+// ---------- Modal (in-app, no blocking dialogs) ----------
+let modalOnOk = null;
+function openModal({ title, bodyHTML, okLabel = "OK", danger = false, onOk = null, hideOk = false }) {
+  $("modalTitle").textContent = title;
+  $("modalBody").innerHTML = bodyHTML;
+  const ok = $("modalOkBtn");
+  ok.textContent = okLabel; ok.className = danger ? "danger" : ""; ok.style.display = hideOk ? "none" : "";
+  modalOnOk = onOk;
+  $("modalOverlay").classList.add("open");
+  const first = $("modalBody").querySelector("input,textarea,select");
+  if (first) setTimeout(() => first.focus(), 30);
+}
+function closeModal() { $("modalOverlay").classList.remove("open"); modalOnOk = null; }
+$("modalCancelBtn").onclick = closeModal;
+$("modalOkBtn").onclick = () => { const fn = modalOnOk; closeModal(); if (fn) fn(); };
+$("modalOverlay").addEventListener("click", e => { if (e.target === $("modalOverlay")) closeModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeModal(); closeDrawer(); }
+});
+
+// ---------- Drawer ----------
+function openDrawer() { $("drawer").classList.add("open"); $("drawerOverlay").classList.add("open"); }
+function closeDrawer() { $("drawer").classList.remove("open"); $("drawerOverlay").classList.remove("open"); }
+$("menuBtn").onclick = openDrawer;
+$("drawerCloseBtn").onclick = closeDrawer;
+$("drawerOverlay").onclick = closeDrawer;
+
+// ---------- Tabs & views ----------
+function renderTabs() {
+  let html = '<button class="tab' + (activeView === "home" ? " active" : "") + '" data-tab-view="home">🏠 Home</button>';
+  openTabs.forEach(id => {
+    const c = custById(id); if (!c) return;
+    const b = balances[id];
+    const pill = b ? pillFor(b.due) : '<span class="pill zero">…</span>';
+    const active = (activeView === "customer" || activeView === "order" || activeView === "memory") && activeCustomerId === id ? " active" : "";
+    html += '<button class="tab' + active + '" data-tab-customer="' + esc(id) + '"><span>' + esc(c.name) + "</span>" + pill +
+            '<span class="tab-close" data-close-tab="' + esc(id) + '" title="Close tab">×</span></button>';
+  });
+  html += '<button class="tab" id="addTabBtn" title="Add customer">＋</button>';
+  html += '<button class="tab' + (activeView === "catalog" ? " active" : "") + '" data-tab-view="catalog">🏷️ Items &amp; Prices</button>';
+  html += '<button class="tab" id="orderTabBtn">✉️ New Order</button>';
+  $("tabStrip").innerHTML = html;
+}
+$("tabStrip").addEventListener("click", e => {
+  const closer = e.target.closest("[data-close-tab]");
+  if (closer) {
+    e.stopPropagation();
+    openTabs = openTabs.filter(x => x !== closer.dataset.closeTab); saveTabs();
+    if (activeCustomerId === closer.dataset.closeTab) { activeCustomerId = openTabs[0] || (customers[0] && customers[0].id); }
+    renderTabs(); return;
+  }
+  if (e.target.closest("#addTabBtn")) { openCustomerModal(null); return; }
+  if (e.target.closest("#orderTabBtn")) { showView("order"); return; }
+  const custBtn = e.target.closest("[data-tab-customer]");
+  if (custBtn) { openCustomer(custBtn.dataset.tabCustomer); return; }
+  const viewBtn = e.target.closest("[data-tab-view]");
+  if (viewBtn) showView(viewBtn.dataset.tabView);
+});
+
+const VIEW_IDS = ["home","order","customer","memory","catalog","dues","credits","messages","settings","components"];
+function showView(name) {
+  activeView = VIEW_IDS.includes(name) ? name : "home";
+  try { localStorage.setItem(K.view, activeView); } catch (e) {}
+  if (activeView === "order") resetDraftState();
+  VIEW_IDS.forEach(v => $("view-" + v).classList.toggle("hidden", v !== activeView));
+  renderTabs();
+  window.scrollTo({ top: 0 });
+  if (activeView === "memory") renderMemoryView();
+  if (activeView === "dues" || activeView === "credits") renderAllLists();
+  if (activeView === "home") renderHome();
+}
+
+// ---------- Drawer actions ----------
+$("drawer").addEventListener("click", e => {
+  const custBtn = e.target.closest("[data-drawer-customer]");
+  if (custBtn) { closeDrawer(); openCustomer(custBtn.dataset.drawerCustomer); return; }
+  const btn = e.target.closest("[data-nav]"); if (!btn) return;
+  const nav = btn.dataset.nav; closeDrawer();
+  if (nav === "home") showView("home");
+  else if (nav === "order") showView("order");
+  else if (nav === "add-customer") openCustomerModal(activeCustomerId ? custById(activeCustomerId) : null);
+  else if (nav === "catalog") showView("catalog");
+  else if (nav === "dues") showView("dues");
+  else if (nav === "credits") showView("credits");
+  else if (nav === "close-others") {
+    if (activeCustomerId) { openTabs = [activeCustomerId]; saveTabs(); renderTabs(); showToast("Other tabs closed"); }
+  }
+  else if (nav === "messages") showView("messages");
+  else if (nav === "settings") showView("settings");
+  else if (nav === "components") showView("components");
+});
+function renderDrawerCustomers() {
+  $("drawerCustomers").innerHTML = customers.length ? customers.map(c => {
+    const b = balances[c.id];
+    return '<button class="drawer-btn" data-drawer-customer="' + esc(c.id) + '"><span>' + esc(c.name) + "</span>" + (b ? pillFor(b.due) : "") + "</button>";
+  }).join("") : '<div class="hint" style="padding:0 8px">No customers yet.</div>';
+  const pend = dailyCache ? (dailyCache.pending_collections || []).length : "";
+  const creds = dailyCache ? (dailyCache.advance_credits || []).length : "";
+  $("drawerDueCount").textContent = pend === "" ? "" : pend + " due";
+  $("drawerCreditCount").textContent = creds === "" ? "" : creds + " credit";
+}
+
+// ---------- Customer registry / modals ----------
+function slugId(name) {
+  let base = "cust_" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "customer");
+  let id = base, n = 2;
+  while (custById(id)) { id = base + "_" + n; n++; }
+  return id;
+}
+function openCustomerModal(existing) {
+  const isEdit = !!existing;
+  openModal({
+    title: isEdit ? "Edit Info — " + existing.name : "New Customer",
+    bodyHTML:
+      '<div class="field"><label>Name</label><input id="mCustName" type="text" value="' + esc(isEdit ? existing.name : "") + '" placeholder="e.g. Sita Devi"></div>' +
+      '<div class="field"><label>Phone (for WhatsApp link, e.g. 9198XXXXXXXX)</label><input id="mCustPhone" type="text" value="' + esc(isEdit ? (existing.phone || "") : "") + '"></div>',
+    okLabel: isEdit ? "Save" : "Add Customer",
+    onOk: () => {
+      const name = $("mCustName").value.trim();
+      const phone = $("mCustPhone").value.trim();
+      if (!name) { showToast("Enter a customer name"); return; }
+      let cust;
+      if (isEdit) { existing.name = name; existing.phone = phone; cust = existing; }
+      else { cust = { id: slugId(name), name, phone }; customers.push(cust); }
+      saveCustomers(); buildOrderCustomerSelect();
+      if (!openTabs.includes(cust.id)) { openTabs.push(cust.id); saveTabs(); }
+      activeCustomerId = cust.id;
+      showToast((isEdit ? "Updated " : "Added ") + cust.name);
+      fetchBalances().then(() => openCustomer(cust.id));
+    }
+  });
+}
+$("newCustomerBtn").onclick = () => openCustomerModal(null);
+
+// Header search
+$("customerSearch").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase(); const box = $("searchResults");
+  if (!q) { box.style.display = "none"; return; }
+  const hits = customers.filter(c => c.name.toLowerCase().includes(q));
+  box.innerHTML = hits.length ? hits.map(c =>
+    '<button data-search-customer="' + esc(c.id) + '">' + esc(c.name) + "</button>").join("")
+    : '<button disabled>No customer found</button>';
+  box.style.display = "block";
+});
+$("searchResults").addEventListener("click", e => {
+  const b = e.target.closest("[data-search-customer]"); if (!b) return;
+  $("customerSearch").value = ""; $("searchResults").style.display = "none";
+  openCustomer(b.dataset.searchCustomer);
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest(".search-wrap")) $("searchResults").style.display = "none";
+});
+
+// ---------- Balances / daily ----------
+async function fetchBalanceFor(id) {
+  try {
+    const m = await api("/api/memory/" + encodeURIComponent(shopId()) + "/" + encodeURIComponent(id));
+    balances[id] = { due: Number(m.pending_due || 0), credit: Number(m.advance_credit || 0),
+                     is_credit: !!m.is_credit, label: m.balance_label || balanceText(m.pending_due),
+                     last_items: m.last_items || "" };
+  } catch (e) { balances[id] = balances[id] || { due: 0, credit: 0, is_credit: false, label: "—", last_items: "" }; }
+  return balances[id];
+}
+async function fetchBalances() {
+  await Promise.all(customers.map(c => fetchBalanceFor(c.id)));
+  renderTabs(); renderDrawerCustomers();
+}
+async function refreshDaily() {
+  try {
+    dailyCache = await api("/api/daily?shop_id=" + encodeURIComponent(shopId()));
+  } catch (e) { dailyCache = null; }
+  renderHome(); renderAllLists(); renderDrawerCustomers();
+  if (activeView === "customer" && activeCustomerId) renderCustomerHistory();
+  return dailyCache;
+}
+async function refreshAll() { await refreshDaily(); await fetchBalances(); if (activeView === "customer") openCustomer(activeCustomerId, true); if (activeView === "memory") renderMemoryView(); }
+
+// ---------- Home ----------
+function renderHome() {
+  if (!dailyCache) return;
+  const deliveries = dailyCache.deliveries || [];
+  const payments = dailyCache.payments || [];
+  const pending = dailyCache.pending_collections || [];
+  const credits = dailyCache.advance_credits || [];
+  $("sumDeliveries").textContent = deliveries.length;
+  $("sumOrders").textContent = deliveries.length;
+  $("sumCollect").textContent = fmt(pending.reduce((s, x) => s + Number(x.pending_due || 0), 0));
+  $("sumCredits").textContent = fmt(credits.reduce((s, x) => s + Number(x.advance_credit || 0), 0));
+
+  let rows = [];
+  deliveries.forEach(x => {
+    const due = Number(x.due_after || 0);
+    if (homeFilter === "dues" && !(due > 0)) return;
+    if (homeFilter === "credits" && !(due < 0)) return;
+    const b = due > 0 ? '<span class="badge badge-due">' + fmt(due) + " due</span>"
+      : due < 0 ? '<span class="badge badge-credit">' + fmt(Math.abs(due)) + " credit</span>" : '<span class="badge badge-ok">Cleared</span>';
+    rows.push('<li><span><strong>' + esc(x.customer_name) + "</strong> — " + esc(x.items) + "</span>" + b + "</li>");
+  });
+  payments.forEach(x => {
+    const due = Number(x.due_after || 0);
+    if (homeFilter === "dues" && !(due > 0)) return;
+    if (homeFilter === "credits" && !(due < 0)) return;
+    const b = due > 0 ? '<span class="badge badge-due">' + fmt(due) + " due</span>"
+      : due < 0 ? '<span class="badge badge-credit">' + fmt(Math.abs(due)) + " credit</span>" : '<span class="badge badge-ok">Cleared</span>';
+    rows.push("<li><span><strong>" + esc(x.customer_name) + "</strong> — Paid " + fmt(x.amount_paid) + (x.total_amount != null ? " of " + fmt(x.total_amount) : "") + "</span>" + b + "</li>");
+  });
+  $("todayList").innerHTML = rows.length ? rows.join("") : '<li class="empty-state">No ' + (homeFilter === "all" ? "deliveries" : homeFilter) + " yet today. Tap “New message / order” to start.</li>";
+
+  $("duesList").innerHTML = pending.length ? pending.map(x =>
+    '<li><span><strong>' + esc(x.customer_name) + '</strong> — <span class="badge badge-due">' + fmt(x.pending_due) + " due</span></span>" +
+    '<button class="secondary small-btn" data-remind="' + esc(x.customer_id) + '">Remind</button></li>').join("")
+    : '<li class="empty-state">All clear — nothing to collect 🎉</li>';
+  $("creditsMiniList").innerHTML = credits.length ? credits.map(x =>
+    '<li><span><strong>' + esc(x.customer_name) + '</strong> — <span class="badge badge-credit">' + fmt(x.advance_credit) + " credit</span></span></li>").join("")
+    : '<li class="empty-state">No advance credits.</li>';
+}
+document.querySelectorAll(".filter-pill").forEach(b => {
+  b.onclick = () => { homeFilter = b.dataset.filter; document.querySelectorAll(".filter-pill").forEach(x => x.classList.toggle("active", x === b)); renderHome(); };
+});
+$("todayList").addEventListener("click", () => {});
+$("duesList").addEventListener("click", e => {
+  const b = e.target.closest("[data-remind]"); if (!b) return;
+  const cid = b.dataset.remind; const c = custById(cid);
+  if (c && !openTabs.includes(cid)) { openTabs.push(cid); saveTabs(); }
+  openCustomer(cid).then(() => showToast("Reminder draft ready for " + (c ? c.name : "")));
+});
+$("homeNewOrderBtn").onclick = () => showView("order");
+$("newOrderBtn").onclick = () => showView("order");
+
+function renderAllLists() {
+  if (!dailyCache) return;
+  const pending = dailyCache.pending_collections || [];
+  const credits = dailyCache.advance_credits || [];
+  $("allDuesList").innerHTML = pending.length ? pending.map(x =>
+    '<li><span><strong>' + esc(x.customer_name) + "</strong> — " + esc(x.last_items || "") + '</span><span class="badge badge-due">' + fmt(x.pending_due) + " due</span></li>").join("")
+    : '<li class="empty-state">No dues. Everyone is clear 🎉</li>';
+  $("allCreditsList").innerHTML = credits.length ? credits.map(x =>
+    '<li><span><strong>' + esc(x.customer_name) + "</strong> — shop owes this customer</span><span class=\"badge badge-credit\">" + fmt(x.advance_credit) + " credit</span></li>").join("")
+    : '<li class="empty-state">No advance credits.</li>';
+}
+
+// Demo strip
+document.querySelector(".demo-strip").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-demo]"); if (!btn) return;
+  const step = btn.dataset.demo;
+  const ramesh = custById("cust_ramesh") || customers[0];
+  if (step === "save") {
+    if (ramesh) { $("orderCustomerSelect").value = ramesh.id; selectOrderCustomer(ramesh.id); }
+    $("orderInput").value = "5 kg rice, 2 litre oil, 1 kg dal. Total 900, paid 450";
+    showView("order"); showToast("Step 1 · Save — draft this order, then try Return later");
+  } else if (step === "return") {
+    showView("home"); await refreshAll(); showToast("Step 2 · Returned later — state reloaded from server");
+  } else if (step === "retrieve") {
+    if (ramesh) { $("orderCustomerSelect").value = ramesh.id; selectOrderCustomer(ramesh.id); }
+    $("orderInput").value = "Same as last week, plus 2 kg atta";
+    showView("order");
+    await draftOrder("Same as last week, plus 2 kg atta", false);
+    showToast("Step 3 · Retrieved from memory — check the draft below");
+  } else if (step === "continue") {
+    showView("home"); await refreshAll();
+    showToast("Step 4 · Continue — delivery & due are in Today's list");
+  }
+});
+
+// ---------- Reminders (localized templates) ----------
+function fillTemplate(tpl, name, amount) {
+  return String(tpl || "").replaceAll("{name}", name).replaceAll("{amount}", Number(amount || 0).toLocaleString("en-IN")).replaceAll("{shop}", settings.shopName);
+}
+function reminderFor(name, due, lang) {
+  lang = ["en","hi","bn"].includes(lang) ? lang : "en";
+  const t = templates || DEFAULT_TEMPLATES;
+  if (due > 0) return fillTemplate((t.due || {})[lang] || DEFAULT_TEMPLATES.due.en, name, due);
+  if (due < 0) return fillTemplate((t.credit || {})[lang] || DEFAULT_TEMPLATES.credit.en, name, Math.abs(due));
+  return lang === "bn" ? "কোনো বাকি নেই।" : lang === "hi" ? "Koi baki nahi hai." : "No amount pending. Thank you!";
+}
+function waLinkFor(cust, text) {
+  const digits = String((cust && cust.phone) || "").replace(/\D/g, "");
+  const a = $("custWaLink");
+  if (!digits) { a.style.display = "none"; $("custWaHint").style.display = ""; return; }
+  a.href = "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
+  a.style.display = ""; $("custWaHint").style.display = "none";
+}
+function renderCustomerReminder() {
+  const c = custById(activeCustomerId); if (!c) return;
+  const due = Number((balances[c.id] || {}).due || 0);
+  const lang = $("custReminderLangSel").value || settings.language;
+  const text = reminderFor(c.name, due, lang);
+  $("custReminderText").textContent = text;
+  waLinkFor(c, text);
+}
+$("custReminderLangSel").onchange = renderCustomerReminder;
+$("custCopyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText($("custReminderText").textContent); showToast("Reminder copied"); }
+  catch (e) { showToast("Copy failed — select the text manually"); }
+};
+
+// ---------- Local history ----------
+function getHistory() { return lsGet(K.history, {}); }
+function appendHistory(custId, entry) {
+  const h = getHistory(); h[custId] = h[custId] || [];
+  h[custId].push(Object.assign({ ts: new Date().toISOString() }, entry));
+  if (h[custId].length > 100) h[custId] = h[custId].slice(-100);
+  lsSet(K.history, h);
+}
+function clearHistory(custId) {
+  const h = getHistory();
+  if (custId) delete h[custId]; else Object.keys(h).forEach(k => delete h[k]);
+  lsSet(K.history, h);
+}
+
+// ---------- Customer selectors / views ----------
+function buildOrderCustomerSelect() {
+  $("orderCustomerSelect").innerHTML = customers.map(c =>
+    '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>").join("");
+  if (activeCustomerId) $("orderCustomerSelect").value = activeCustomerId;
+}
+function resetDraftState() {
+  currentDraft = null;
+  serverReminderEn = ""; serverReminderBn = "";
+  $("outputCard").classList.add("hidden");
+  $("draftItems").textContent = "";
+  $("priceBreakdown").innerHTML = "";
+  $("draftRows").innerHTML = "";
+  $("cardPaidInput").value = "";
+  $("draftTotalInput").value = "";
+  $("cardDueInput").value = "";
+  $("dueFlag").classList.add("hidden");
+  $("creditFlag").classList.add("hidden");
+  $("reminderSection").classList.add("hidden");
+}
+function selectOrderCustomer(id, keepDraft) {
+  const c = custById(id); if (!c) return;
+  if (!keepDraft) resetDraftState();
+  activeCustomerId = id;
+  $("sampleBubbleWho").textContent = c.name;
+  $("orderCustomerSelect").value = id;
+}
+$("orderCustomerSelect").onchange = e => selectOrderCustomer(e.target.value);
+$("sampleBubble").onclick = () => { $("orderInput").value = "Same as last week, plus 2 kg atta"; $("orderInput").focus(); };
+document.querySelectorAll(".example").forEach(b => { b.onclick = () => { $("orderInput").value = b.dataset.example; $("orderInput").focus(); }; });
+$("orderInput").addEventListener("input", () => {
+  if (currentDraft && $("orderInput").value.trim() !== currentDraft.sourceMessage) resetDraftState();
+});
+
+async function openCustomer(id, skipView) {
+  const c = custById(id); if (!c) return;
+  activeCustomerId = id;
+  if (!openTabs.includes(id)) { openTabs.push(id); saveTabs(); }
+  selectOrderCustomer(id);
+  await fetchBalanceFor(id);
+  const b = balances[id] || { due: 0, last_items: "" };
+  $("custName").textContent = c.name;
+  $("custBalancePill").outerHTML = '<span id="custBalancePill" style="margin-left:8px">' + pillFor(b.due) + "</span>";
+  $("custPhoneLine").textContent = c.phone ? "📞 " + c.phone : "No phone saved — add in Edit Info for the WhatsApp link";
+  const usual = (b.last_items || "").split(",").map(s => s.trim()).filter(Boolean);
+  $("usualChips").innerHTML = usual.length
+    ? usual.map(u => '<button class="chip-btn" data-usual="' + esc(u) + '">' + esc(u) + "</button>").join(" ")
+    : '<span class="hint">No usual items yet — they appear after the first order.</span>';
+  $("custLastOrder").textContent = b.last_items ? "Last order: " + b.last_items : "";
+  renderCustomerReminder();
+  renderCustomerHistory();
+  renderTabs(); renderDrawerCustomers();
+  if (!skipView) showView("customer");
+}
+$("usualChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-usual]"); if (!b) return;
+  $("orderInput").value = b.dataset.usual; showView("order"); $("orderInput").focus();
+});
+$("custOrderBtn").onclick = () => { selectOrderCustomer(activeCustomerId); showView("order"); };
+$("editInfoBtn").onclick = () => openCustomerModal(custById(activeCustomerId));
+$("custRememberBtn").onclick = () => showView("memory");
+$("forgetCustomerBtn").onclick = () => openForgetModal(custById(activeCustomerId));
+
+function renderCustomerHistory() {
+  if (!dailyCache || !activeCustomerId) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const sOrders = (dailyCache.deliveries || []).filter(x => x.customer_id === activeCustomerId);
+  const sPays = (dailyCache.payments || []).filter(x => x.customer_id === activeCustomerId);
+  const local = (getHistory()[activeCustomerId] || []).filter(h => !String(h.ts).startsWith(today));
+  const orders = local.filter(h => h.kind === "order").map(h =>
+    '<li><span>' + esc(h.ts.slice(0, 10)) + " — " + esc(h.items || "") + "</span><span>" + (h.total != null ? fmt(h.total) : "") + "</span></li>");
+  sOrders.forEach(x => orders.push("<li><span>Today — " + esc(x.items) + "</span><span>" + (x.order_total != null ? fmt(x.order_total) : "") + "</span></li>"));
+  const pays = local.filter(h => h.kind === "payment").map(h =>
+    '<li><span>' + esc(h.ts.slice(0, 10)) + " — Paid " + fmt(h.amount) + (h.method ? " (" + esc(h.method) + ")" : "") + "</span><span>" + balanceText(h.due_after) + "</span></li>");
+  sPays.forEach(x => pays.push("<li><span>Today — Paid " + fmt(x.amount_paid) + "</span><span>" + balanceText(x.due_after) + "</span></li>"));
+  $("custOrders").innerHTML = orders.length ? orders.join("") : '<li class="empty-state">No orders yet.</li>';
+  $("custPayments").innerHTML = pays.length ? pays.join("") : '<li class="empty-state">No payments yet.</li>';
+}
+
+// ---------- Forget (in-app modal, balance warning) ----------
+function openForgetModal(cust) {
+  if (!cust) return;
+  const due = Number((balances[cust.id] || {}).due || 0);
+  let warn = "";
+  if (due > 0) warn = '<div class="warn">⚠️ ' + esc(cust.name) + " still has " + fmt(due) + " due. Forgetting will erase their Geniffy memory and reset this balance — the ₹" + Number(due).toLocaleString("en-IN") + " will no longer be tracked. Continue?</div>";
+  else if (due < 0) warn = '<div class="warn">⚠️ ' + esc(cust.name) + " has " + fmt(Math.abs(due)) + " advance credit (the shop owes them). Forgetting will erase that credit record. Continue?</div>";
+  else warn = "<p>Erase everything Geniffy knows about " + esc(cust.name) + "? This cannot be undone.</p>";
+  warn += '<div class="field" style="margin-top:12px"><button id="holdForgetBtn" class="danger progress-btn" type="button" style="width:100%"><span class="progress-btn-fill"></span><span id="holdForgetLabel">Press and hold to forget</span></button><p class="hint">Press and hold for 1.4 seconds to confirm. Releasing early cancels.</p></div>';
+  openModal({
+    title: "Forget Customer — " + cust.name, bodyHTML: warn, okLabel: "Forget Customer", danger: true, hideOk: true
+  });
+  const btn = $("holdForgetBtn"), label = $("holdForgetLabel");
+  let raf = null, start = 0, done = false;
+  async function doForget() {
+    try {
+      await api("/api/memory/" + encodeURIComponent(shopId()) + "/" + encodeURIComponent(cust.id), { method: "DELETE" });
+      clearHistory(cust.id);
+      delete balances[cust.id];
+      resetDraftState();
+      showToast(cust.name + " forgotten. Memory cleared.");
+      await refreshAll();
+      if (activeView === "customer") openCustomer(cust.id, true);
+    } catch (e) { showToast(e.message); }
+  }
+  function stopHold() {
+    if (done) return;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    btn.style.setProperty("--progress", "0%");
+    if (label) label.textContent = "Press and hold to forget";
+  }
+  function tick(now) {
+    if (!document.body.contains(btn)) { raf = null; return; }
+    const elapsed = Math.max(0, now - start);
+    const p = Math.min(1, elapsed / 1400);
+    btn.style.setProperty("--progress", (p * 100) + "%");
+    if (label) label.textContent = "Keep holding... " + Math.max(0, (1400 - elapsed) / 1000).toFixed(1) + "s";
+    if (p >= 1) {
+      done = true; raf = null; closeModal(); doForget(); return;
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function beginHold(e) {
+    if (done) return;
+    if (e && e.type === "pointerdown" && e.button !== 0) return;
+    start = performance.now();
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+  }
+  btn.addEventListener("pointerdown", beginHold);
+  btn.addEventListener("pointerup", stopHold);
+  btn.addEventListener("pointerleave", stopHold);
+  btn.addEventListener("pointercancel", stopHold);
+  btn.addEventListener("keydown", e => {
+    if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); beginHold(e); }
+  });
+  btn.addEventListener("keyup", e => {
+    if (e.key === " " || e.key === "Enter") stopHold();
+  });
+}
+$("forgetShopBtn").onclick = () => {
+  openModal({
+    title: "Forget Shop Data",
+    bodyHTML: "<p>This erases Geniffy's memory for <strong>every customer</strong> (" + customers.map(c => esc(c.name)).join(", ") + "), resets all khata balances, and clears local history in this browser. Catalog prices stay. This cannot be undone.</p>",
+    okLabel: "Forget All Customers", danger: true,
+    onOk: async () => {
+      try {
+        for (const c of customers) {
+          await api("/api/memory/" + encodeURIComponent(shopId()) + "/" + encodeURIComponent(c.id), { method: "DELETE" }).catch(() => {});
+        }
+        clearHistory(null); balances = {};
+        showToast("Shop customer data forgotten");
+        await refreshAll();
+      } catch (e) { showToast(e.message); }
+    }
+  });
+};
+
+// ---------- Memory view ----------
+async function renderMemoryView() {
+  const wrap = $("memoryCards");
+  wrap.innerHTML = '<div class="card"><p class="hint">Recalling memories…</p></div>';
+  const cards = [];
+  for (const c of customers) {
+    let m = null;
+    try { m = await api("/api/memory/" + encodeURIComponent(shopId()) + "/" + encodeURIComponent(c.id)); } catch (e) {}
+    if (m) balances[c.id] = { due: Number(m.pending_due || 0), credit: Number(m.advance_credit || 0), is_credit: !!m.is_credit, label: m.balance_label || "", last_items: m.last_items || "" };
+    const mems = (m && m.memories) || [];
+    const memHTML = mems.length ? mems.map(x =>
+      '<div class="mem-item"><div>' + esc(x.text) + '</div><div class="row" style="margin-top:4px"><span class="hint">#' + esc(x.id) + " · " + esc(x.date || x.said_at || "") + '</span><button class="secondary small-btn" data-correct="' + esc(x.id) + '" data-cust="' + esc(c.id) + '">Correct memory</button></div></div>').join("")
+      : '<p class="hint">Nothing is known about this customer yet.</p>';
+    cards.push(
+      '<div class="card mem-card"><div class="row" style="margin-top:0;justify-content:space-between">' +
+      "<span><strong>" + esc(c.name) + "</strong> " + pillFor(m ? m.pending_due : 0) + "</span>" +
+      '<span class="row" style="margin-top:0"><button class="secondary small-btn" data-open-cust="' + esc(c.id) + '">Open Khata</button>' +
+      '<button class="danger small-btn" data-forget-cust="' + esc(c.id) + '">Forget customer</button></span></div>' +
+      "<h4>Briefing</h4><pre>" + esc((m && m.briefing) || "Nothing is known about this customer yet.") + "</pre>" +
+      "<h4>Stored memories</h4>" + memHTML + "</div>");
+  }
+  wrap.innerHTML = cards.join("") || '<div class="card"><p class="hint">No customers yet.</p></div>';
+  renderTabs(); renderDrawerCustomers();
+}
+$("memoryCards").addEventListener("click", e => {
+  const open = e.target.closest("[data-open-cust]");
+  if (open) { openCustomer(open.dataset.openCust); return; }
+  const forg = e.target.closest("[data-forget-cust]");
+  if (forg) { openForgetModal(custById(forg.dataset.forgetCust)); return; }
+  const corr = e.target.closest("[data-correct]");
+  if (corr) {
+    const cust = custById(corr.dataset.cust);
+    openModal({
+      title: "Correct memory — " + (cust ? cust.name : ""),
+      bodyHTML: '<div class="field"><label>What is right instead?</label><textarea id="mCorrectText" placeholder="e.g. Ramesh Das has a khata balance of ₹450 due."></textarea></div><p class="hint">The old fact is marked wrong and never used again; the new text is learned in its place.</p>',
+      okLabel: "Save correction",
+      onOk: async () => {
+        const text = $("mCorrectText").value.trim();
+        if (!text) { showToast("Write the corrected text first"); return; }
+        try {
+          const r = await postJson("/api/memory/" + encodeURIComponent(shopId()) + "/" + encodeURIComponent(corr.dataset.cust) + "/correct",
+            { memory_id: Number(corr.dataset.correct), new_text: text });
+          showToast(r.corrected ? "Memory corrected" : "Correction sent (check memory)");
+          renderMemoryView();
+        } catch (err) { showToast(err.message); }
+      }
+    });
+  }
+});
+
+// ---------- Payment modal ----------
+function openPaymentModal(prefill) {
+  prefill = prefill || {};
+  const cust = custById(activeCustomerId) || customers[0];
+  if (!cust) { showToast("Add a customer first"); return; }
+  activeCustomerId = cust.id; selectOrderCustomer(cust.id, true);
+  const curDue = Number((balances[cust.id] || {}).due || 0);
+  openModal({
+    title: "Record Payment — " + cust.name,
+    bodyHTML:
+      '<div class="field"><label>Bill total ₹ (optional, blank = no new bill)</label><input id="mPayTotal" type="number" min="0" step="any" value="' + esc(prefill.total != null ? prefill.total : "") + '"></div>' +
+      '<div class="field"><label>Amount paid ₹</label><input id="mPayAmount" type="number" min="0" step="any" value="' + esc(prefill.paid != null ? prefill.paid : "") + '"></div>' +
+      '<div class="field"><label>Method</label><select id="mPayMethod"><option>Cash</option><option>UPI</option></select></div>' +
+      '<p class="hint" id="mPayPreview"></p>',
+    okLabel: "Record Payment",
+    onOk: async () => {
+      const paid = parseFloat($("mPayAmount").value);
+      const totalRaw = $("mPayTotal").value.trim();
+      const method = $("mPayMethod").value;
+      if (isNaN(paid) || paid < 0) { showToast("Enter amount paid"); return; }
+      await submitPayment({ cust, paid, total: totalRaw === "" ? null : parseFloat(totalRaw), method });
+    }
+  });
+  const preview = () => {
+    const paid = parseFloat($("mPayAmount").value) || 0;
+    const totalRaw = $("mPayTotal").value.trim();
+    const total = totalRaw === "" ? 0 : (parseFloat(totalRaw) || 0);
+    const after = curDue + total - paid;
+    $("mPayPreview").textContent = "Current balance: " + balanceText(curDue) + " → After payment: " + balanceText(after);
+  };
+  $("mPayTotal").addEventListener("input", preview);
+  $("mPayAmount").addEventListener("input", preview);
+  preview();
+}
+async function submitPayment({ cust, paid, total, method }) {
+  const data = await postJson("/api/payment", {
+    shop_id: shopId(), customer_id: cust.id, customer_name: cust.name,
+    amount_paid: paid, total_amount: total
+  });
+  appendHistory(cust.id, { kind: "payment", amount: paid, total: total, method: method || "", due_after: data.pending_due });
+  balances[cust.id] = { due: Number(data.pending_due || 0), credit: Number(data.advance_credit || 0), is_credit: !!data.is_credit, label: data.balance_label || "", last_items: (balances[cust.id] || {}).last_items || "" };
+  showToast("Recorded " + fmt(paid) + " paid for " + cust.name + " · Balance: " + balanceText(data.pending_due));
+  await refreshDaily(); renderTabs(); renderDrawerCustomers();
+  if (activeView === "customer") renderCustomerHistory();
+  if (activeView === "memory") renderMemoryView();
+  return data;
+}
+$("cardPayBtn").onclick = () => {
+  if (!currentDraft) return;
+  openPaymentModal({ total: draftEditableTotal(), paid: parseFloat($("cardPaidInput").value) || 0 });
+};
+
+// ---------- Draft order ----------
+function draftEditableTotal() {
+  if (!currentDraft) return 0;
+  return Math.round(currentDraft.lines.reduce((s, l) => s + (l.priced ? (Number(l.qty) || 0) * (Number(l.price) || 0) : 0), 0) * 100) / 100;
+}
+function reviewPillText(l) {
+  if (!l.needsReview) return "";
+  const notes = l.notes || [];
+  if (notes.includes("Item not in catalog")) return "Not in catalog";
+  if (notes.some(n => String(n).startsWith("Check unit"))) return "Check unit";
+  if (notes.includes("Quantity missing")) return "Missing qty";
+  return "Check";
+}
+function renderDraftRows() {
+  if (!currentDraft) return;
+  const dis = currentDraft.locked ? "disabled" : "";
+  $("draftRows").innerHTML = currentDraft.lines.map((l, i) =>
+    '<div class="draft-row" data-row="' + i + '">' +
+    '<input class="dr-name" type="text" value="' + esc(l.name) + '" ' + dis + ">" +
+    '<input class="dr-qty" type="number" min="0" step="any" value="' + esc(l.qty) + '" ' + dis + ">" +
+    '<input class="dr-unit" type="text" value="' + esc(l.unit || "") + '" placeholder="unit" ' + dis + ">" +
+    '<input class="dr-price" type="number" min="0" step="any" value="' + esc(l.priced ? l.price : "") + '" placeholder="price not set" ' + dis + ">" +
+    '<span class="line-total">' + (l.priced ? fmt((Number(l.qty) || 0) * (Number(l.price) || 0)) : "—") + (l.out_of_stock ? ' <span class="badge badge-oos">Out of stock</span>' : "") + (l.needsReview ? '<span class="review-pill">' + esc(reviewPillText(l)) + "</span>" : "") + "</span>" +
+    '<button class="row-remove" data-remove-row="' + i + '" ' + (currentDraft.locked ? "disabled" : "") + ">×</button></div>"
+  ).join("") || '<p class="hint">No items. Add a row below.</p>';
+  recalcDraftCard();
+}
+function recalcDraftCard() {
+  if (!currentDraft) return;
+  const total = draftEditableTotal();
+  $("draftTotalInput").value = total || "";
+  const paidNow = parseFloat($("cardPaidInput").value) || 0;
+  const duePreview = Math.round(((currentDraft.balanceBefore || 0) + total - paidNow) * 100) / 100;
+  $("cardDueInput").value = balanceText(duePreview);
+  $("dueFlag").classList.toggle("hidden", !(duePreview > 0));
+  if (duePreview > 0) $("dueFlag").textContent = "⚠️ DUE FLAG: " + fmt(duePreview) + " due";
+  $("creditFlag").classList.toggle("hidden", !(duePreview < 0));
+  if (duePreview < 0) $("creditFlag").textContent = "Advance credit: " + fmt(Math.abs(duePreview)) + " with the shop (shop owes this amount)";
+  return { total, duePreview };
+}
+$("draftRows").addEventListener("input", e => {
+  const row = e.target.closest("[data-row]"); if (!row || !currentDraft) return;
+  const i = Number(row.dataset.row);
+  const l = currentDraft.lines[i]; if (!l) return;
+  l.name = row.querySelector(".dr-name").value;
+  l.qty = parseFloat(row.querySelector(".dr-qty").value) || 0;
+  l.unit = row.querySelector(".dr-unit").value.trim();
+  const p = parseFloat(row.querySelector(".dr-price").value);
+  if (!isNaN(p)) {
+    l.price = p; l.priced = true;
+    if (Array.isArray(l.notes)) l.notes = l.notes.filter(n => n !== "Item not in catalog");
+    l.needsReview = Array.isArray(l.notes) && l.notes.length > 0;
+  }
+  const lt = row.querySelector(".line-total");
+  if (lt) lt.innerHTML = (l.priced ? fmt(l.qty * l.price) : "—") + (l.out_of_stock ? ' <span class="badge badge-oos">Out of stock</span>' : "") + (l.needsReview ? '<span class="review-pill">' + esc(reviewPillText(l)) + "</span>" : "");
+  recalcDraftCard();
+});
+$("draftRows").addEventListener("click", e => {
+  const b = e.target.closest("[data-remove-row]"); if (!b || !currentDraft || currentDraft.locked) return;
+  currentDraft.lines.splice(Number(b.dataset.removeRow), 1);
+  renderDraftRows();
+});
+$("addDraftRowBtn").onclick = () => {
+  if (!currentDraft) return;
+  currentDraft.locked = false; syncEditBtn();
+  currentDraft.lines.push({ name: "", qty: 1, unit: "pc", price: 0, priced: false, out_of_stock: false });
+  renderDraftRows();
+};
+function syncEditBtn() { $("editDraftBtn").textContent = currentDraft && currentDraft.locked ? "Edit" : "Done editing"; }
+$("editDraftBtn").onclick = () => {
+  if (!currentDraft) return;
+  currentDraft.locked = !currentDraft.locked;
+  syncEditBtn(); renderDraftRows();
+};
+$("cardPaidInput").addEventListener("input", recalcDraftCard);
+$("saveOrderBtn").onclick = async () => {
+  if (!currentDraft) return;
+  const cust = custById(currentDraft.customer_id); if (!cust) return;
+  const total = draftEditableTotal();
+  appendHistory(cust.id, { kind: "order", items: currentDraft.lines.map(l => (l.qty || "") + " " + (l.unit || "") + " " + l.name).join(", "), total });
+  const paidNow = parseFloat($("cardPaidInput").value) || 0;
+  try {
+    if (paidNow > 0) {
+      await submitPayment({ cust, paid: paidNow, total, method: "Cash" });
+      showToast("Order saved and payment recorded");
+    } else {
+      showToast("Order saved for " + cust.name + " · Total " + fmt(total));
+      await refreshDaily();
+    }
+    resetDraftState();
+    $("orderInput").value = "";
+  } catch (e) { showToast(e.message); }
+};
+
+function resetDraftButton() {
+  const b = $("draftBtn"); if (!b) return;
+  b.disabled = false; b.style.setProperty("--progress", "0%");
+  $("draftBtnLabel").textContent = "Draft Order from Memory";
+}
+async function animateDraftProgress() {
+  const stages = [["Parsing message segments...", 30], ["Recalling Geniffy memory...", 60], ["Matching catalog & dues...", 85], ["Draft ready!", 100]];
+  const b = $("draftBtn");
+  for (const [label, pct] of stages) {
+    b.style.setProperty("--progress", pct + "%");
+    $("draftBtnLabel").textContent = label;
+    await new Promise(r => setTimeout(r, 420));
+  }
+}
+async function draftOrder(message, viaVoice) {
+  const msg = $("orderMsg");
+  const cust = custById($("orderCustomerSelect").value) || customers[0];
+  if (!cust) { msg.textContent = "Add a customer first."; return; }
+  selectOrderCustomer(cust.id, true);
+  msg.textContent = "Drafting…"; msg.className = "msg";
+  const progressPromise = animateDraftProgress();
+  $("draftBtn").disabled = true;
+  try {
+    const before = await fetchBalanceFor(cust.id);
+    const balanceBefore = Number(before.due || 0);
+    let data;
+    if (viaVoice) {
+      const form = new FormData();
+      form.append("shop_id", shopId()); form.append("customer_id", cust.id);
+      form.append("customer_name", cust.name); form.append("transcript", message);
+      data = await api("/api/order/voice", { method: "POST", body: form });
+    } else {
+      data = await postJson("/api/order/draft", { shop_id: shopId(), customer_id: cust.id, customer_name: cust.name, message });
+    }
+    currentDraft = {
+      customer_id: cust.id, name: cust.name, balanceBefore, locked: true, sourceMessage: message,
+      lines: (data.price_breakdown || []).map(l => ({
+        name: l.catalog_item || l.name || l.item, qty: l.quantity, unit: l.unit || "",
+        price: l.price_per_unit || 0, priced: !!l.priced, out_of_stock: !!l.out_of_stock,
+        needsReview: !!l.needsReview, notes: l.notes || [], matched: l.matched !== false
+      }))
+    };
+    if (!currentDraft.lines.length) {
+      currentDraft.lines = (data.items || []).map(t => ({ name: t, qty: 1, unit: "", price: 0, priced: false, out_of_stock: false }));
+    }
+    await progressPromise;
+    appendHistory(cust.id, { kind: "order", items: data.drafted_order || "", total: data.order_total });
+    $("outputCard").classList.remove("hidden");
+    $("draftItems").textContent = data.drafted_order || "";
+    $("priceBreakdown").innerHTML = (data.price_breakdown || []).map(l =>
+      "<div>" + esc(l.label || (l.item + " — price not set")) + "</div>").join("") +
+      '<div style="margin-top:6px;font-weight:700">Total: ' + fmt(data.order_total || 0) + (data.has_unpriced_items ? " (plus items with price not set)" : "") + "</div>";
+    $("recalledText").textContent = data.recalled_memory || "Nothing is known about this customer yet.";
+    $("cardPaidInput").value = data.payment_recorded ? data.payment_recorded.amount_paid : "";
+    syncEditBtn(); renderDraftRows();
+    // reminders: server EN/BN, plus client Hinglish template
+    serverReminderEn = data.reminder_en || ""; serverReminderBn = data.reminder_bn || "";
+    setDraftReminderLang(settings.language === "hi" ? "hi" : settings.language === "bn" ? "bn" : "en");
+    balances[cust.id] = { due: Number(data.pending_due || 0), credit: Number(data.advance_credit || 0), is_credit: !!data.is_credit, label: data.balance_label || "", last_items: data.drafted_order || "" };
+    msg.textContent = "Draft ready" + (data.memory_found ? " (recalled from Geniffy memory)" : "") + ".";
+    msg.className = "msg";
+    refreshDaily(); renderTabs(); renderDrawerCustomers();
+    resetDraftButton();
+  } catch (e) { msg.textContent = e.message; msg.className = "msg error"; resetDraftButton(); }
+}
+let serverReminderEn = "", serverReminderBn = "";
+function setDraftReminderLang(lang) {
+  reminderLang = lang;
+  $("langEn").classList.toggle("active", lang === "en");
+  $("langHi").classList.toggle("active", lang === "hi");
+  $("langBn").classList.toggle("active", lang === "bn");
+  const cust = currentDraft ? custById(currentDraft.customer_id) : null;
+  const due = Number((balances[currentDraft ? currentDraft.customer_id : ""] || {}).due || 0);
+  let text = "";
+  if (lang === "hi" && cust) text = reminderFor(cust.name, due, "hi");
+  else if (lang === "bn") text = serverReminderBn;
+  else text = serverReminderEn;
+  $("reminderText").textContent = text;
+  $("reminderSection").classList.toggle("hidden", !text);
+}
+$("langEn").onclick = () => setDraftReminderLang("en");
+$("langHi").onclick = () => setDraftReminderLang("hi");
+$("langBn").onclick = () => setDraftReminderLang("bn");
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText($("reminderText").textContent); showToast("Reminder copied"); }
+  catch (e) { showToast("Copy failed — select the text manually"); }
+};
+$("draftBtn").onclick = () => {
+  const text = $("orderInput").value.trim();
+  if (!text) { $("orderMsg").textContent = "Type an order first."; return; }
+  draftOrder(text, false);
+};
+$("loadMemoryBtn").onclick = async () => {
+  const cust = custById($("orderCustomerSelect").value); if (!cust) return;
+  try {
+    const m = await api("/api/memory/" + encodeURIComponent(shopId()) + "/" + encodeURIComponent(cust.id));
+    $("recalledText").textContent = m.briefing || "Nothing is known about this customer yet.";
+  } catch (e) { $("recalledText").textContent = e.message; }
+};
+$("micBtn").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast("Speech recognition is not supported in this browser. Please type the order."); return; }
+  const rec = new SR();
+  rec.lang = "en-IN"; rec.interimResults = false; rec.maxAlternatives = 1;
+  $("micBtn").classList.add("listening"); $("micBtn").textContent = "● Listening…";
+  rec.onresult = e => {
+    const transcript = e.results[0][0].transcript.trim();
+    $("orderInput").value = transcript;
+    if (transcript) draftOrder(transcript, true);
+  };
+  rec.onend = () => { $("micBtn").classList.remove("listening"); $("micBtn").textContent = "🎤 Voice"; };
+  rec.onerror = e => { $("orderMsg").textContent = "Voice error: " + e.error + " — you can type instead."; };
+  rec.start();
+};
+
+// ---------- Catalog ----------
+async function loadCatalog() {
+  try {
+    const d = await api("/api/catalog/" + encodeURIComponent(shopId()));
+    const items = d.items || [];
+    $("catalogBody").innerHTML = items.length ? items.map(it =>
+      '<tr data-oos="' + (it.out_of_stock ? "1" : "") + '"><td>' + esc(it.name) + (it.out_of_stock ? ' <span class="badge badge-oos">Out of stock</span>' : "") + "</td>" +
+      '<td><input class="cat-input cat-price" type="number" min="0" step="any" value="' + esc(it.price) + '"></td>' +
+      '<td><input class="cat-input cat-unit" type="text" value="' + esc(it.unit) + '"></td>' +
+      "<td>" + (it.out_of_stock ? "Out of Stock" : "In stock") + "</td>" +
+      '<td style="white-space:nowrap">' +
+      '<button class="secondary small-btn" data-action="save" data-name="' + esc(it.name) + '">Save</button> ' +
+      '<button class="secondary small-btn" data-action="stock" data-name="' + esc(it.name) + '">' + (it.out_of_stock ? "Restore" : "Out of Stock") + "</button> " +
+      '<button class="danger small-btn" data-action="delete" data-name="' + esc(it.name) + '">Delete</button></td></tr>'
+    ).join("") : '<tr><td colspan="5">No items yet. Add one below.</td></tr>';
+  } catch (e) {
+    $("catalogBody").innerHTML = '<tr><td colspan="5">' + esc(e.message) + "</td></tr>";
+  }
+}
+async function saveCatalogItem(name, price, unit, outOfStock) {
+  const msg = $("catalogMsg");
+  const data = await postJson("/api/catalog/" + encodeURIComponent(shopId()), { name, price, unit, out_of_stock: !!outOfStock });
+  msg.textContent = "Saved " + data.item.name + " at " + fmt(data.item.price) + "/" + data.item.unit + (data.item.out_of_stock ? " (out of stock)" : "") + ".";
+  msg.className = "msg";
+  await loadCatalog();
+}
+$("catalogBody").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const name = btn.dataset.name;
+  const row = btn.closest("tr");
+  const msg = $("catalogMsg");
+  const price = parseFloat(row.querySelector(".cat-price").value);
+  const unit = row.querySelector(".cat-unit").value.trim();
+  const oos = row.dataset.oos === "1";
+  try {
+    if (btn.dataset.action === "save") {
+      if (isNaN(price) || price < 0 || !unit) { msg.textContent = "Enter a valid price and unit."; msg.className = "msg error"; return; }
+      await saveCatalogItem(name, price, unit, oos);
+    } else if (btn.dataset.action === "stock") {
+      if (isNaN(price) || price < 0 || !unit) { msg.textContent = "Enter a valid price and unit first."; msg.className = "msg error"; return; }
+      await saveCatalogItem(name, price, unit, !oos);
+      showToast(!oos ? name + " marked out of stock" : name + " restored");
+    } else if (btn.dataset.action === "delete") {
+      openModal({
+        title: "Delete item — " + name,
+        bodyHTML: "<p>Remove <strong>" + esc(name) + "</strong> from the catalog? Orders for it will show “price not set”.</p>",
+        okLabel: "Delete", danger: true,
+        onOk: async () => {
+          try {
+            await api("/api/catalog/" + encodeURIComponent(shopId()) + "/" + encodeURIComponent(name), { method: "DELETE" });
+            msg.textContent = "Removed " + name + "."; msg.className = "msg";
+            await loadCatalog();
+          } catch (err) { msg.textContent = err.message; msg.className = "msg error"; }
+        }
+      });
+    }
+  } catch (err) { msg.textContent = err.message; msg.className = "msg error"; }
+});
+$("catalogAddBtn").onclick = async () => {
+  const msg = $("catalogMsg");
+  const name = $("catName").value.trim();
+  const price = parseFloat($("catPrice").value);
+  const unit = $("catUnit").value.trim();
+  if (!name || isNaN(price) || price < 0 || !unit) {
+    msg.textContent = "Enter item name, price ₹ and unit."; msg.className = "msg error"; return;
+  }
+  try {
+    await saveCatalogItem(name, price, unit, false);
+    $("catName").value = ""; $("catPrice").value = ""; $("catUnit").value = "";
+  } catch (err) { msg.textContent = err.message; msg.className = "msg error"; }
+};
+
+// ---------- Messages / Settings ----------
+function loadTemplatesIntoForm() {
+  const t = templates || DEFAULT_TEMPLATES;
+  $("tplDueEn").value = (t.due || {}).en || ""; $("tplDueHi").value = (t.due || {}).hi || ""; $("tplDueBn").value = (t.due || {}).bn || "";
+  $("tplCreditEn").value = (t.credit || {}).en || ""; $("tplCreditHi").value = (t.credit || {}).hi || ""; $("tplCreditBn").value = (t.credit || {}).bn || "";
+}
+$("saveTemplatesBtn").onclick = () => {
+  templates = {
+    due: { en: $("tplDueEn").value, hi: $("tplDueHi").value, bn: $("tplDueBn").value },
+    credit: { en: $("tplCreditEn").value, hi: $("tplCreditHi").value, bn: $("tplCreditBn").value }
+  };
+  lsSet(K.templates, templates);
+  const msg = $("templatesMsg"); msg.textContent = "Templates saved."; msg.className = "msg";
+  if (activeCustomerId) renderCustomerReminder();
+};
+function loadSettingsIntoForm() {
+  $("settingShopName").value = settings.shopName;
+  $("settingShopPhone").value = settings.phone || "";
+  $("settingLanguage").value = settings.language;
+  $("settingTheme").value = document.documentElement.getAttribute("data-theme") || "light";
+}
+$("saveSettingsBtn").onclick = () => {
+  settings.shopName = $("settingShopName").value.trim() || "Sharma Kirana";
+  settings.phone = $("settingShopPhone").value.trim();
+  settings.language = $("settingLanguage").value;
+  saveSettings(); applyShopNames(); applyLang();
+  applyTheme($("settingTheme").value);
+  const msg = $("settingsMsg"); msg.textContent = "Settings saved."; msg.className = "msg";
+  if (activeCustomerId) renderCustomerReminder();
+  showToast("Settings saved");
+};
+$("settingTheme").addEventListener("change", e => applyTheme(e.target.value));
+$("exportBtn").onclick = async () => {
+  const local = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("dk_")) { try { local[k] = JSON.parse(localStorage.getItem(k)); } catch (e) { local[k] = localStorage.getItem(k); } }
+  }
+  let server = {};
+  try { server.daily = await api("/api/daily?shop_id=" + encodeURIComponent(shopId())); } catch (e) {}
+  try { server.catalog = await api("/api/catalog/" + encodeURIComponent(shopId())); } catch (e) {}
+  const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), shop_id: shopId(), local, server }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "digital-khata-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  showToast("Backup exported");
+};
+
+// ---------- Init ----------
+$("todayDate").textContent = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+applyTheme((() => { try { return localStorage.getItem(K.theme) || "light"; } catch (e) { return "light"; } })());
+applyShopNames();
+buildOrderCustomerSelect();
+loadTemplatesIntoForm();
+loadSettingsIntoForm();
+applyLang();
+fetch("/health").then(r => r.json()).then(h => {
+  const ind = $("memoryIndicator");
+  if (h.geniffy_configured) { ind.textContent = "Memory: ON (Geniffy)"; ind.classList.remove("off"); }
+  else { ind.textContent = "Memory: OFF"; }
+}).catch(() => { $("memoryIndicator").textContent = "Memory: OFF"; });
+selectOrderCustomer(activeCustomerId || (customers[0] && customers[0].id));
+refreshDaily();
+fetchBalances().then(() => {
+  if (VIEW_IDS.includes(activeView) && activeView !== "home") {
+    if (activeView === "customer" && activeCustomerId) openCustomer(activeCustomerId);
+    else showView(activeView);
+  } else {
+    renderTabs(); renderDrawerCustomers(); showView("home");
+  }
+});
+loadCatalog();
+</script>
+</body>
+</html>
