@@ -26,7 +26,7 @@
 
 | | |
 | --- | --- |
-| Video (3 minutes) | _to be added_ |
+| Video (3 minutes) | [Video link](https://drive.google.com/file/d/1Hlh4WZE2BAV7FKCokLnoerLfaK2JWpwq/view?usp=sharing) |
 | Live app | [rozkhata.onrender.com](https://rozkhata.onrender.com) · Run locally (see [Run it locally](#run-it-locally)) |
 | Slides (PDF) | [docs/slides.pdf](docs/slides.pdf) · editable source: [docs/slides.pptx](docs/slides.pptx) |
 | Problem statement | PS-02 · Digital Khata for Neighbourhood Retail ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
